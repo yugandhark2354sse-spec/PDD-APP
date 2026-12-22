@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "AgroTrade",
+    "slug": "agrotrade-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "agrotrade",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#163020",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "com.agrotrade.app",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image-picker",
+      "expo-location"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "your-eas-project-id"
+      }
+    }
+  }
+}

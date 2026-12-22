@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /crop_scans/{scanId} {
+      allow read, update, delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    match /price_predictions/{predId} {
+      allow read, update, delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    match /marketplace_products/{productId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.seller_id == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.seller_id == request.auth.uid;
+    }
+
+    match /enquiries/{enquiryId} {
+      allow read, update: if isSignedIn() && (
+        resource.data.buyer_id == request.auth.uid ||
+        resource.data.seller_id == request.auth.uid
+      );
+      allow create: if isSignedIn() && request.resource.data.buyer_id == request.auth.uid;
+    }
+
+    match /orders/{orderId} {
+      allow read, update: if isSignedIn() && (
+        resource.data.buyer_id == request.auth.uid ||
+        resource.data.seller_id == request.auth.uid
+      );
+      allow create: if isSignedIn() && request.resource.data.buyer_id == request.auth.uid;
+    }
+
+    match /trade_listings/{tradeId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.owner_id == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.owner_id == request.auth.uid;
+    }
+  }
+}
