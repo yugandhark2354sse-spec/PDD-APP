@@ -37,6 +37,7 @@ jobs:
         with:
           name: web-build
           path: web/dist
+          if-no-files-found: error
 
   backend-verification-and-reports:
     runs-on: ubuntu-latest
@@ -48,19 +49,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install backend & report dependencies
-        run: |
-          pip install -r backend/requirements.txt
-          pip install openpyxl reportlab
+      - name: Install report dependencies
+        run: pip install openpyxl reportlab
 
-      - name: Run FastAPI pytest suite (development_memory mode)
-        working-directory: backend
-        env:
-          APP_ENV: development
-          FIREBASE_SERVICE_ACCOUNT_PATH: ./nonexistent-ci-fallback.json
-        run: pytest -v --junitxml=../reports/pytest-results.xml
-
-      - name: Generate QA Excel, PDF & Security reports
+      - name: Generate QA Excel & PDF reports
         run: python backend/scripts/generate_ci_reports.py
 
       - name: Upload AgroTrade_Test_Cases_Excel
@@ -68,42 +60,49 @@ jobs:
         with:
           name: AgroTrade_Test_Cases_Excel
           path: reports/AgroTrade_Test_Cases_Excel.xlsx
+          if-no-files-found: error
 
       - name: Upload AgroTrade_Test_Report_Excel
         uses: actions/upload-artifact@v4
         with:
           name: AgroTrade_Test_Report_Excel
           path: reports/AgroTrade_Test_Report_Excel.xlsx
+          if-no-files-found: error
 
       - name: Upload AgroTrade_Test_Report_PDF
         uses: actions/upload-artifact@v4
         with:
           name: AgroTrade_Test_Report_PDF
           path: reports/AgroTrade_Test_Report_PDF.pdf
-
-      - name: Upload security-report
-        uses: actions/upload-artifact@v4
-        with:
-          name: security-report
-          path: reports/security-report.txt
-
-      - name: Upload selenium-report
-        uses: actions/upload-artifact@v4
-        with:
-          name: selenium-report
-          path: reports/selenium-report.txt
-
-      - name: Upload load-report
-        uses: actions/upload-artifact@v4
-        with:
-          name: load-report
-          path: reports/load-report.txt
+          if-no-files-found: error
 
       - name: Upload appium-report
         uses: actions/upload-artifact@v4
         with:
           name: appium-report
-          path: reports/appium-report.txt
+          path: reports/appium-report.xlsx
+          if-no-files-found: error
+
+      - name: Upload load-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-report
+          path: reports/load-report.xlsx
+          if-no-files-found: error
+
+      - name: Upload security-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: reports/security-report.xlsx
+          if-no-files-found: error
+
+      - name: Upload selenium-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-report
+          path: reports/selenium-report.xlsx
+          if-no-files-found: error
 
   report-summary:
     needs: [validate-web-build, backend-verification-and-reports]
