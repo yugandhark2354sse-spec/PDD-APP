@@ -1,0 +1,102 @@
+name: AgroTrade CI/CD & QA Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: TypeScript typecheck
+        working-directory: web
+        run: npx tsc --noEmit
+
+      - name: Vite production build
+        working-directory: web
+        run: npm run build
+
+      - name: Upload web-build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: web/dist
+
+  backend-verification-and-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install backend & report dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          pip install openpyxl reportlab
+
+      - name: Run FastAPI pytest suite (development_memory mode)
+        working-directory: backend
+        env:
+          APP_ENV: development
+          FIREBASE_SERVICE_ACCOUNT_PATH: ./nonexistent-ci-fallback.json
+        run: pytest -v --junitxml=../reports/pytest-results.xml
+
+      - name: Generate QA Excel, PDF & Security reports
+        run: python backend/scripts/generate_ci_reports.py
+
+      - name: Upload AgroTrade_Test_Cases_Excel
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgroTrade_Test_Cases_Excel
+          path: reports/AgroTrade_Test_Cases_Excel.xlsx
+
+      - name: Upload AgroTrade_Test_Report_Excel
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgroTrade_Test_Report_Excel
+          path: reports/AgroTrade_Test_Report_Excel.xlsx
+
+      - name: Upload AgroTrade_Test_Report_PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgroTrade_Test_Report_PDF
+          path: reports/AgroTrade_Test_Report_PDF.pdf
+
+      - name: Upload security-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: reports/security-report.txt
+
+  report-summary:
+    needs: [validate-web-build, backend-verification-and-reports]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write GitHub Step Summary
+        run: |
+          echo "## AgroTrade CI/CD & QA Verification Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Job | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| validate-web-build | ${{ needs.validate-web-build.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| backend-verification-and-reports | ${{ needs.backend-verification-and-reports.result }} |" >> $GITHUB_STEP_SUMMARY
