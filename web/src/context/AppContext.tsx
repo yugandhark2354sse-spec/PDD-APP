@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth, isFirebaseConfigured, logoutFirebase } from '../services/firebase';
+import { auth, completeGoogleRedirect, isFirebaseConfigured, logoutFirebase } from '../services/firebase';
 import { apiFetch } from '../services/api';
 import { translations, type Language } from '../i18n/translations';
 
@@ -57,6 +57,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setLoading(false);
       return;
     }
+    completeGoogleRedirect().catch(() => {});
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       if (user) {

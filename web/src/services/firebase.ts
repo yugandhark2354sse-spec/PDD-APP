@@ -3,6 +3,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -42,7 +44,20 @@ export async function loginWithGoogle() {
   if (!auth) {
     throw new Error('Firebase is not configured. Add VITE_FIREBASE_* variables in web/.env');
   }
-  return signInWithPopup(auth, googleProvider);
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (err: any) {
+    if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/cancelled-popup-request') {
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function completeGoogleRedirect() {
+  if (!auth) return null;
+  return getRedirectResult(auth);
 }
 
 export async function loginWithEmail(email: string, password: string) {
