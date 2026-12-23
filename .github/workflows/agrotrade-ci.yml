@@ -91,13 +91,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: selenium-report
-          path: reports/selenium-report.xlsx
+          path: reports/selenium-report.txt
+
+      - name: Upload load-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-report
+          path: reports/load-report.txt
 
       - name: Upload appium-report
         uses: actions/upload-artifact@v4
         with:
           name: appium-report
-          path: reports/appium-report.xlsx
+          path: reports/appium-report.txt
 
   report-summary:
     needs: [validate-web-build, backend-verification-and-reports]
