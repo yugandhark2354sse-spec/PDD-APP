@@ -4,8 +4,8 @@ import { useApp } from '../context/AppContext';
 import type { Language } from '../i18n/translations';
 
 export const ProfilePage: React.FC = () => {
-  const { profile, language, setLanguage, refreshProfile, logout, t } = useApp();
-  const [fullName, setFullName] = useState(profile?.full_name || '');
+  const { firebaseUser, profile, language, setLanguage, refreshProfile, logout, t } = useApp();
+  const [fullName, setFullName] = useState(profile?.full_name || firebaseUser?.displayName || '');
   const [phone, setPhone] = useState((profile as any)?.phone || '');
   const [role, setRole] = useState<'farmer' | 'buyer' | 'exporter'>(profile?.role || 'farmer');
   const [location, setLocation] = useState(profile?.location || 'Chennai, Tamil Nadu');
@@ -47,9 +47,9 @@ export const ProfilePage: React.FC = () => {
 
       <div className="card" style={{ maxWidth: 560 }}>
         <div style={{ marginBottom: 16 }}>
-          <h3>{profile?.full_name || 'AgroTrade User'}</h3>
+          <h3>{profile?.full_name || firebaseUser?.displayName || 'AgroTrade User'}</h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            {profile?.email || 'No email'} • <span className="badge">{profile?.role || 'farmer'}</span>
+            {profile?.email || firebaseUser?.email || 'No email'} • <span className="badge">{profile?.role || 'farmer'}</span>
           </p>
         </div>
 

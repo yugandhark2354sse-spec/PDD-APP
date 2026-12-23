@@ -39,6 +39,7 @@ if (isFirebaseConfigured) {
 }
 
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export async function loginWithGoogle() {
   if (!auth) {
