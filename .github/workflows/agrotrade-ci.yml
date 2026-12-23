@@ -87,6 +87,18 @@ jobs:
           name: security-report
           path: reports/security-report.txt
 
+      - name: Upload selenium-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-report
+          path: reports/selenium-report.xlsx
+
+      - name: Upload appium-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-report
+          path: reports/appium-report.xlsx
+
   report-summary:
     needs: [validate-web-build, backend-verification-and-reports]
     if: always()

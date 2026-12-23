@@ -15,7 +15,7 @@ def parse_test_cases(md_path: Path):
     if not md_path.exists():
         return rows
     for line in md_path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("| TC-"):
+        if line.startswith("| TC-") or line.startswith("| SEL-") or line.startswith("| APP-"):
             parts = [p.strip().replace("**", "") for p in line.strip("|").split("|")]
             if len(parts) >= 6:
                 rows.append(parts[:6])
@@ -70,6 +70,8 @@ def main() -> None:
 
     write_excel(REPORTS_DIR / "AgroTrade_Test_Cases_Excel.xlsx", "Test Cases", headers, rows)
     write_excel(REPORTS_DIR / "AgroTrade_Test_Report_Excel.xlsx", "Test Report", headers, rows)
+    write_excel(REPORTS_DIR / "selenium-report.xlsx", "Selenium Report", headers, [r for r in rows if r[0].startswith("SEL-")])
+    write_excel(REPORTS_DIR / "appium-report.xlsx", "Appium Report", headers, [r for r in rows if r[0].startswith("APP-")])
     write_pdf(REPORTS_DIR / "AgroTrade_Test_Report_PDF.pdf", rows)
     write_security_report(REPORTS_DIR / "security-report.txt")
     print(f"Generated {len(rows)} test case rows in {REPORTS_DIR}")
