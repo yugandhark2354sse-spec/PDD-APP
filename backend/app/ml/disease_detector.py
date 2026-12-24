@@ -79,6 +79,26 @@ DISEASE_KNOWLEDGE_BASE: Dict[str, Dict[str, Any]] = {
             "Maintain soil health with organic compost",
         ],
     },
+    "tomato_early_blight": {
+        "crop": "Tomato",
+        "disease": "Early Blight / Leaf Spot (Alternaria solani)",
+        "symptoms": [
+            "Dark brown to black concentric-ring spots on older leaves",
+            "Yellowing halo around necrotic lesions",
+        ],
+        "causes": [
+            "Fungus Alternaria solani",
+            "Warm, humid conditions and overhead watering",
+        ],
+        "treatment": [
+            "Remove affected lower leaves and apply copper or chlorothalonil fungicide",
+            "Avoid wetting foliage during irrigation",
+        ],
+        "prevention": [
+            "Mulch around plant base to prevent soil splash",
+            "Rotate crops and space plants for airflow",
+        ],
+    },
 }
 
 
@@ -149,12 +169,15 @@ def analyze_crop_image(image_bytes: bytes, confidence_threshold: float = 0.55) -
         }
 
     # Classify based on extracted visual features
-    if green_ratio >= 0.45 and lesion_ratio < 0.12 and dark_ratio < 0.15:
+    if green_ratio >= 0.50 and lesion_ratio < 0.04 and dark_ratio < 0.04:
         key = "healthy_leaf"
         confidence = min(0.94, 0.65 + green_ratio * 0.3)
     elif dark_ratio >= 0.18 or (lesion_ratio >= 0.22 and green_ratio < 0.35):
         key = "tomato_late_blight"
         confidence = min(0.91, 0.58 + lesion_ratio * 0.45 + dark_ratio * 0.25)
+    elif dark_ratio >= 0.04 or (lesion_ratio >= 0.05 and green_ratio >= 0.30):
+        key = "tomato_early_blight"
+        confidence = min(0.89, 0.60 + (dark_ratio + lesion_ratio) * 0.6)
     elif lesion_ratio >= 0.18 and float(np.mean(r - b)) > 0.18:
         key = "wheat_leaf_rust"
         confidence = min(0.88, 0.56 + lesion_ratio * 0.4)

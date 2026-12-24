@@ -60,6 +60,21 @@ def test_disease_detection_valid_invalid_and_unsupported():
     assert res.json()["supported"] is True
     assert "disease_name" in res.json()
 
+    # Diseased green leaf with dark brown necrotic spots
+    arr = np.zeros((100, 100, 3), dtype=np.uint8)
+    arr[:, :] = (34, 145, 34)
+    arr[20:45, 20:45] = (45, 30, 20)  # dark brown lesion (~6.25% area)
+    diseased_buf = io.BytesIO()
+    Image.fromarray(arr, mode="RGB").save(diseased_buf, format="PNG")
+    dis_res = client.post(
+        "/api/disease/detect",
+        files={"file": ("early_blight.png", diseased_buf.getvalue(), "image/png")},
+        headers=FARMER_HEADERS,
+    )
+    assert dis_res.status_code == 200
+    assert dis_res.json()["supported"] is True
+    assert "Healthy" not in dis_res.json()["disease_name"]
+
     # Invalid image bytes
     bad_res = client.post(
         "/api/disease/detect",
