@@ -12,7 +12,7 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   if (devUid) {
     return { 'X-Dev-User-Id': devUid };
   }
-  return {};
+  throw new Error('Please sign in again to continue.');
 }
 
 export async function apiFetch<T = any>(path: string, options: RequestInit = {}): Promise<T> {
